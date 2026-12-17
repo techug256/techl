@@ -1,0 +1,344 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Website lead finder</title>
+<meta name="claude:search" content="A free tool for web designers and developers to find website clients. It builds ready-made searches for people posting that they need a website, and for local businesses with no website, by country and city. Shows a short list of real posted website requests with deadlines, contacts and links to the original post, and includes a small lead tracker that saves in the browser. Similar to a lead generator or prospecting checklist.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column tool. Header, search controls, two tabs of search links, tracker below. */
+:root {
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --fg: #16201b;
+  --muted: #5b6760;
+  --line: #dfe4de;
+  --accent: #0b6e4f;
+  --accent-fg: #ffffff;
+  --warn-bg: #fff4d6;
+  --warn-fg: #6b4a00;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101713; --surface: #18211c; --fg: #e8eee9; --muted: #98a59d; --line: #2a362f;
+    --accent: #4fd1a0; --accent-fg: #07130e; --warn-bg: #3a2f10; --warn-fg: #f1d48a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101713; --surface: #18211c; --fg: #e8eee9; --muted: #98a59d; --line: #2a362f;
+  --accent: #4fd1a0; --accent-fg: #07130e; --warn-bg: #3a2f10; --warn-fg: #f1d48a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--font-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; margin-top: 8px; }
+.note { background: var(--warn-bg); color: var(--warn-fg); padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); min-width: 0; }
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; width: 100%; min-width: 0;
+  text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 15px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); background: var(--surface); padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.link {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center; text-decoration: none; color: inherit;
+  border: 1px solid var(--line); border-radius: 6px; padding: 11px 14px; background: var(--surface);
+}
+.link:hover { border-color: var(--accent); }
+.link b { display: block; font-weight: 600; }
+.link span { color: var(--muted); font-size: 13px; display: block; overflow-wrap: anywhere; }
+.go { color: var(--accent); font-weight: 600; white-space: nowrap; font-size: 13px; }
+.group { margin-top: 18px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.add { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 12px; }
+.btn { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.table { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+td select { padding: 4px 6px; font-size: 13px; }
+.x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
+.empty { color: var(--muted); padding: 14px 0; }
+#csv { margin-top: 10px; height: 120px; font-family: ui-monospace, monospace; font-size: 12px; }
+#msg { color: var(--accent); font-size: 13px; }
+.found { display: grid; gap: 12px; margin-top: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card h3 { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; overflow-wrap: anywhere; }
+.pill { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.pill.open { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.card .row { margin-top: 4px; }
+.card a.btn { text-decoration: none; display: inline-block; }
+</style>
+
+<main>
+  <header>
+    <h1>Website lead finder</h1>
+    <p class="lede">Pick a country and city. The page builds the searches that surface people asking for a website, and local businesses that have none. Free, no account.</p>
+  </header>
+
+  <p class="note">This page cannot copy posts into itself, because browsers block it from reading other sites. Each button opens a ready-made search on that site. Save the good ones in the tracker below.</p>
+
+  <section aria-label="Leads found">
+    <h2>Leads found</h2>
+    <p class="lede" style="margin-top:4px">Real requests I found by searching the web. Last checked 17 Dec 2026. Contacts are the ones the poster published for applications. Ask me to refresh this list and I will search again.</p>
+    <div id="found" class="found"></div>
+  </section>
+
+  <section class="panel" aria-label="Where to look">
+    <div class="controls">
+      <label for="country">Country
+        <select id="country"></select>
+      </label>
+      <label for="city">City or area (optional)
+        <input id="city" type="text" value="Kampala" autocomplete="off">
+      </label>
+      <label for="when">Posted within
+        <select id="when">
+          <option value="">Any time</option>
+          <option value="qdr:w">Past week</option>
+          <option value="qdr:m" selected>Past month</option>
+          <option value="qdr:y">Past year</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section aria-label="Search links">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-req" aria-selected="true" aria-controls="p-req">People asking for a website</button>
+      <button class="tab" role="tab" id="t-biz" aria-selected="false" aria-controls="p-biz">Businesses with no website</button>
+    </div>
+
+    <div id="p-req" role="tabpanel" aria-labelledby="t-req" class="list"></div>
+
+    <div id="p-biz" role="tabpanel" aria-labelledby="t-biz" hidden>
+      <div class="panel" style="margin-top:12px">
+        <label for="btype">Business type
+          <select id="btype"></select>
+        </label>
+      </div>
+      <div class="list" id="biz-list"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Lead tracker">
+    <h2>My leads</h2>
+    <p class="lede" style="margin-top:4px">Saved in this browser only. Copy them out as CSV when you want a backup.</p>
+    <form id="addform" class="add">
+      <label for="f-name">Name or business<input id="f-name" required></label>
+      <label for="f-contact">Phone, email or link<input id="f-contact"></label>
+      <label for="f-source">Where found<input id="f-source" placeholder="Facebook group, Maps..."></label>
+      <label for="f-notes">Notes<input id="f-notes" placeholder="Needs shop site, budget?"></label>
+      <div style="display:flex;align-items:end"><button class="btn" type="submit">Add lead</button></div>
+    </form>
+    <div class="table" id="tbl"></div>
+    <div class="row">
+      <button class="btn ghost" id="copy" type="button">Copy as CSV</button>
+      <button class="btn ghost" id="clear" type="button">Remove all</button>
+      <span id="msg" role="status"></span>
+    </div>
+    <textarea id="csv" aria-label="CSV text" readonly hidden></textarea>
+  </section>
+</main>
+
+<script>
+(function () {
+  var COUNTRIES = [
+    ["Uganda", "jiji.ug"], ["Kenya", "jiji.co.ke"], ["Tanzania", "jiji.co.tz"], ["Rwanda", ""],
+    ["Nigeria", "jiji.ng"], ["Ghana", "jiji.com.gh"], ["South Africa", ""], ["Ethiopia", ""],
+    ["United States", ""], ["Canada", ""], ["United Kingdom", ""], ["Australia", ""], ["India", ""], ["Anywhere", ""]
+  ];
+  var TYPES = [
+    ["Restaurants", "amenity", "restaurant"], ["Hair salons", "shop", "hairdresser"], ["Hotels", "tourism", "hotel"],
+    ["Schools", "amenity", "school"], ["Clinics", "amenity", "clinic"], ["Pharmacies", "amenity", "pharmacy"],
+    ["Gyms", "leisure", "fitness_centre"], ["Car repair garages", "shop", "car_repair"], ["Bars", "amenity", "bar"],
+    ["Law offices", "office", "lawyer"], ["Estate agents", "office", "estate_agent"], ["Boutiques", "shop", "clothes"]
+  ];
+  var STATUS = ["New", "Contacted", "Replied", "Won", "Lost"];
+  var $ = function (id) { return document.getElementById(id); };
+  var el = { country: $("country"), city: $("city"), when: $("when"), req: $("p-req"), biz: $("p-biz"), bizList: $("biz-list"), btype: $("btype") };
+
+  COUNTRIES.forEach(function (c, i) { var o = document.createElement("option"); o.value = i; o.textContent = c[0]; el.country.appendChild(o); });
+  TYPES.forEach(function (t, i) { var o = document.createElement("option"); o.value = i; o.textContent = t[0]; el.btype.appendChild(o); });
+
+  function place() {
+    var c = COUNTRIES[el.country.value][0];
+    var city = el.city.value.trim();
+    var any = c === "Anywhere";
+    return { country: c, city: city, label: city ? city + (any ? "" : " " + c) : (any ? "" : c), any: any };
+  }
+  function g(q) {
+    var u = "https://www.google.com/search?q=" + encodeURIComponent(q);
+    if (el.when.value) u += "&tbs=" + el.when.value;
+    return u;
+  }
+  function link(title, desc, url) {
+    var a = document.createElement("a");
+    a.className = "link"; a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    var d = document.createElement("div");
+    var b = document.createElement("b"); b.textContent = title;
+    var s = document.createElement("span"); s.textContent = desc;
+    d.appendChild(b); d.appendChild(s);
+    var go = document.createElement("span"); go.className = "go"; go.textContent = "Open \u2197";
+    a.appendChild(d); a.appendChild(go);
+    return a;
+  }
+  function heading(text) { var h = document.createElement("div"); h.className = "group"; h.textContent = text; return h; }
+
+  var PHRASES = '"need a website" OR "looking for a web developer" OR "need a web designer" OR "who can build a website"';
+
+  function renderReq() {
+    var p = place(), L = p.label, list = el.req;
+    list.textContent = "";
+    list.appendChild(heading("Open web and social posts"));
+    list.appendChild(link("Anyone asking for a website", "Google: " + PHRASES.slice(0, 48) + "...", g(PHRASES + " " + L)));
+    list.appendChild(link("Facebook groups and pages", "Business and buy-sell groups where people ask for developers", g("site:facebook.com (" + PHRASES + ") " + L)));
+    list.appendChild(link("LinkedIn posts", "Hiring posts from founders and small businesses", "https://www.linkedin.com/search/results/content/?keywords=" + encodeURIComponent("need a website developer " + L)));
+    list.appendChild(link("X (Twitter) latest", "Recent posts, newest first", "https://x.com/search?q=" + encodeURIComponent('("need a website" OR "web developer needed") ' + L) + "&f=live"));
+    list.appendChild(link("Reddit", "Hiring and freelance requests", "https://www.reddit.com/search/?q=" + encodeURIComponent("need a website " + L) + "&sort=new"));
+    list.appendChild(link("Instagram and WhatsApp business posts", "Businesses saying they are moving online", g("site:instagram.com (\"need a website\" OR \"website coming soon\") " + L)));
+    var dom = COUNTRIES[el.country.value][1];
+    if (dom) list.appendChild(link("Classified ads on " + dom, "Local classifieds for web design and development requests", g("site:" + dom + " (\"website developer\" OR \"web designer\" OR \"need a website\")")));
+    if (p.country === "United States" || p.country === "Canada") list.appendChild(link("Craigslist gigs", "Computer gigs and services wanted", g("site:craigslist.org (\"web designer\" OR \"website\") gigs " + L)));
+
+    list.appendChild(heading("Freelance job boards"));
+    list.appendChild(link("Upwork website jobs", "Newest website projects, filter by client country", "https://www.upwork.com/nx/search/jobs/?q=" + encodeURIComponent("website") + "&sort=recency"));
+    list.appendChild(link("Freelancer.com website jobs", "Fixed-price website projects", "https://www.freelancer.com/jobs/website-design/"));
+    list.appendChild(link("PeoplePerHour website projects", "Smaller fixed-price briefs", "https://www.peopleperhour.com/freelance-jobs/technology-programming/website-development"));
+    list.appendChild(link("Reddit r/forhire", "Posts tagged Hiring for web work", "https://www.reddit.com/r/forhire/search/?q=" + encodeURIComponent("website") + "&restrict_sr=1&sort=new"));
+
+    list.appendChild(heading("Tenders and formal requests"));
+    list.appendChild(link("Website tenders and RFPs", "Government, NGO and company calls for a new site", g("(\"website development\" OR \"website redesign\" OR \"web design\") (tender OR RFP OR \"request for proposal\" OR \"expression of interest\") " + (p.any ? "" : p.country))));
+    list.appendChild(link("Documents (PDF) asking for proposals", "Tender notices posted as PDF files", g("filetype:pdf (\"website development\" OR \"website redesign\") (tender OR RFP) " + (p.any ? "" : p.country))));
+    list.appendChild(link("UN and NGO procurement", "UNGM notices, searched through Google", g("site:ungm.org website development " + (p.any ? "" : p.country))));
+  }
+
+  function renderBiz() {
+    var p = place(), t = TYPES[el.btype.value], L = p.label || "";
+    var list = el.bizList; list.textContent = "";
+    list.appendChild(heading("Find them"));
+    list.appendChild(link(t[0] + " on Google Maps", "Open each listing and look for a missing Website button", "https://www.google.com/maps/search/" + encodeURIComponent(t[0].toLowerCase() + (L ? " in " + L : ""))));
+    var area = p.city || (p.any ? "" : p.country);
+    if (area) {
+      var q = '[out:json][timeout:60];\narea["name"="' + area.replace(/"/g, "") + '"]->.a;\nnwr["' + t[1] + '"="' + t[2] + '"][!"website"][!"contact:website"](area.a);\nout center 200;';
+      list.appendChild(link(t[0] + " with no website on the map", "OpenStreetMap query that lists only places with no website tag. Coverage varies by area.", "https://overpass-turbo.eu/?Q=" + encodeURIComponent(q) + "&R"));
+    }
+    list.appendChild(heading("Businesses that only have social pages"));
+    list.appendChild(link("Facebook pages", "Pages that list a phone number but link to no site", g("site:facebook.com " + t[0].toLowerCase() + " " + L + " (\"call us\" OR \"WhatsApp\" OR \"inbox us\")")));
+    list.appendChild(link("Instagram shops", "Accounts taking orders by DM", g("site:instagram.com " + t[0].toLowerCase() + " " + L + " (\"DM to order\" OR \"WhatsApp\")")));
+    list.appendChild(link("Directory listings without a site", "Business directories that show phone and address only", g(t[0].toLowerCase() + " " + L + " directory contact phone -website")));
+    list.appendChild(heading("Weak or outdated sites"));
+    list.appendChild(link("Sites still using free builders", "Wix, Blogspot and WordPress.com sites are often easy upgrades", g("(site:wixsite.com OR site:blogspot.com OR site:wordpress.com) " + t[0].toLowerCase() + " " + L)));
+    list.appendChild(link("Sites not secure or out of date", "Pages with copyright years from 2018 or earlier", g(t[0].toLowerCase() + " " + L + " (\"copyright 2016\" OR \"copyright 2017\" OR \"copyright 2018\")")));
+  }
+
+  function renderAll() { renderReq(); renderBiz(); }
+  ["input", "change"].forEach(function (ev) { el.country.addEventListener(ev, renderAll); el.city.addEventListener(ev, renderAll); el.when.addEventListener(ev, renderAll); el.btype.addEventListener(ev, renderBiz); });
+
+  // Tabs
+  function tab(which) {
+    var r = which === "req";
+    $("t-req").setAttribute("aria-selected", r); $("t-biz").setAttribute("aria-selected", !r);
+    el.req.hidden = !r; el.biz.hidden = r;
+  }
+  $("t-req").addEventListener("click", function () { tab("req"); });
+  $("t-biz").addEventListener("click", function () { tab("biz"); });
+
+  // Tracker
+  var leads = [];
+  try { leads = JSON.parse(localStorage.getItem("leads") || "[]"); } catch (e) { leads = []; }
+  function save() { try { localStorage.setItem("leads", JSON.stringify(leads)); } catch (e) {} }
+  function renderLeads() {
+    var box = $("tbl"); box.textContent = "";
+    if (!leads.length) { var e = document.createElement("p"); e.className = "empty"; e.textContent = "No leads yet. Add the first one you find above."; box.appendChild(e); return; }
+    var t = document.createElement("table");
+    t.innerHTML = "<thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>Notes</th><th>Status</th><th></th></tr></thead>";
+    var tb = document.createElement("tbody");
+    leads.forEach(function (l, i) {
+      var tr = document.createElement("tr");
+      ["name", "contact", "source", "notes"].forEach(function (k) { var td = document.createElement("td"); td.textContent = l[k] || ""; tr.appendChild(td); });
+      var ts = document.createElement("td"), s = document.createElement("select");
+      s.id = "st-" + i; s.setAttribute("aria-label", "Status of " + l.name);
+      STATUS.forEach(function (x) { var o = document.createElement("option"); o.textContent = x; if (x === l.status) o.selected = true; s.appendChild(o); });
+      s.addEventListener("change", function () { l.status = s.value; save(); });
+      ts.appendChild(s); tr.appendChild(ts);
+      var tx = document.createElement("td"), b = document.createElement("button");
+      b.className = "x"; b.type = "button"; b.textContent = "\u00d7"; b.setAttribute("aria-label", "Remove " + l.name);
+      b.addEventListener("click", function () { leads.splice(i, 1); save(); renderLeads(); });
+      tx.appendChild(b); tr.appendChild(tx);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); box.appendChild(t);
+  }
+  $("addform").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    leads.unshift({ name: $("f-name").value.trim(), contact: $("f-contact").value.trim(), source: $("f-source").value.trim(), notes: $("f-notes").value.trim(), status: "New" });
+    save(); renderLeads(); ev.target.reset(); $("f-name").focus();
+  });
+  var clearArmed = false;
+  $("clear").addEventListener("click", function () {
+    if (!leads.length) return;
+    if (!clearArmed) { clearArmed = true; $("clear").textContent = "Tap again to confirm"; setTimeout(function () { clearArmed = false; $("clear").textContent = "Remove all"; }, 3000); return; }
+    leads = []; save(); renderLeads(); clearArmed = false; $("clear").textContent = "Remove all";
+  });
+  function csvCell(v) { v = String(v || ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  $("copy").addEventListener("click", function () {
+    var rows = [["Name", "Contact", "Source", "Notes", "Status"]].concat(leads.map(function (l) { return [l.name, l.contact, l.source, l.notes, l.status]; }));
+    var text = rows.map(function (r) { return r.map(csvCell).join(","); }).join("\n");
+    var ta = $("csv"); ta.value = text;
+    var done = function () { $("msg").textContent = "Copied " + leads.length + " lead" + (leads.length === 1 ? "" : "s") + "."; ta.hidden = true; };
+    var fail = function () { ta.hidden = false; ta.focus(); ta.select(); $("msg").textContent = "Select the text below and copy it."; };
+    try { navigator.clipboard.writeText(text).then(done, fail); } catch (e) { fail(); }
+  });
+
+  var FOUND = [
+    { title: "Website design and development for Women's International Peace Centre", status: "Open", org: "Women's International Peace Centre (Kampala, Uganda)", posted: "14 Dec 2026", deadline: "31 Dec 2026", scope: "Redesign of the organisation's site: needs assessment, responsive and accessible design, contact forms, donation portal, event calendar, six months of support, user guide and staff training. About four weeks of work.", budget: "Not stated. A financial proposal is required.", who: "Open only to developers or firms based in Uganda.", contact: "procurement@wipc.org, program@wipc.org, +256-414698684", apply: "Email portfolio, work plan with timeline and financial proposal to procurement@wipc.org with the subject PROPOSAL \u2013 WIPC WEBSITE DEVELOPMENT 2026.", url: "https://wipc.org/request-for-proposals-rfp-website-design-and-development/" },
+    { title: "Website design and development consultancy at Twaweza", status: "Closed", org: "Twaweza East Africa (Tanzania, Kenya, Uganda)", posted: "24 Jun 2026", deadline: "12 Jul 2026", scope: "New organisational website with CMS, UX/UI, testing, staff training and support. About 12 weeks.", budget: "Not stated.", who: "", contact: "jobs@twaweza.org (copy syusuph@twaweza.org)", apply: "Email application letter, technical and financial proposals, company profile and three similar projects.", url: "https://twaweza.org/consultancy-opportunity-website-design-and-development/" },
+    { title: "New website for LearnImpact", status: "Deadline not stated", org: "LearnImpact (linked to Twaweza, Tanzania)", posted: "24 May 2026", deadline: "Not stated", scope: "Custom, mobile-first website with CMS, programme pages, blog integration, SEO and post-launch support.", budget: "Itemised budget required.", who: "", contact: "No email listed. Apply through the Google Form on the post.", apply: "Expression of interest by Google Form.", url: "https://twaweza.org/learnimpact-invites-proposals-for-new-website-development/" }
+  ];
+  function renderFound() {
+    var box = $("found"); box.textContent = "";
+    FOUND.forEach(function (f, i) {
+      var c = document.createElement("article"); c.className = "card";
+      var pill = document.createElement("span"); pill.className = "pill" + (f.status === "Open" ? " open" : ""); pill.textContent = f.status; c.appendChild(pill);
+      var h = document.createElement("h3"); h.textContent = f.title; c.appendChild(h);
+      var dl = document.createElement("dl");
+      [["Posted by", f.org], ["Posted", f.posted], ["Deadline", f.deadline], ["Scope", f.scope], ["Budget", f.budget], ["Who can apply", f.who], ["Contact", f.contact], ["How to apply", f.apply]].forEach(function (p) {
+        if (!p[1]) return;
+        var dt = document.createElement("dt"); dt.textContent = p[0]; var dd = document.createElement("dd"); dd.textContent = p[1]; dl.appendChild(dt); dl.appendChild(dd);
+      });
+      c.appendChild(dl);
+      var row = document.createElement("div"); row.className = "row";
+      var a = document.createElement("a"); a.className = "btn"; a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Open original post \u2197"; row.appendChild(a);
+      var s = document.createElement("button"); s.type = "button"; s.className = "btn ghost"; s.textContent = "Save to my leads";
+      s.addEventListener("click", function () {
+        leads.unshift({ name: f.org, contact: f.contact, source: f.url, notes: f.title + " (deadline " + f.deadline + ")", status: "New" });
+        save(); renderLeads(); s.textContent = "Saved"; s.disabled = true;
+      });
+      row.appendChild(s); c.appendChild(row); box.appendChild(c);
+    });
+  }
+
+  renderFound(); renderAll(); renderLeads();
+})();
+</script>
+
+</body></html>
