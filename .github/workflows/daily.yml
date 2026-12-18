@@ -1,0 +1,27 @@
+name: Daily leads
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 08:00 in Kampala
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Collect leads
+        run: node scripts/collect.mjs
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Save results
+        run: |
+          git config user.name "lead-bot"
+          git config user.email "lead-bot@users.noreply.github.com"
+          git add docs/leads.json data/seen.json
+          git diff --cached --quiet || git commit -m "Update leads $(date -u +%F)"
+          git push
