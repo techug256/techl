@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-17T16:00:00.000Z",
+  "leads": [
+    {
+      "id": "wipc000001",
+      "url": "https://wipc.org/request-for-proposals-rfp-website-design-and-development/",
+      "found": "2026-12-17",
+      "title": "Website design and development",
+      "organisation": "Women's International Peace Centre",
+      "country": "Uganda",
+      "posted": "2026-12-14",
+      "deadline": "2026-12-31",
+      "scope": "Redesign of the organisation's site with responsive design, contact forms, donation portal, event calendar, six months of support and staff training. About four weeks.",
+      "budget": "Not stated",
+      "restrictions": "Developers or firms based in Uganda only.",
+      "how_to_apply": "Email portfolio, work plan and financial proposal with the subject PROPOSAL - WIPC WEBSITE DEVELOPMENT 2026.",
+      "emails": ["procurement@wipc.org", "program@wipc.org"],
+      "phones": ["+256-414698684"],
+      "status": "Open"
+    }
+  ]
+}

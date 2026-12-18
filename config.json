@@ -1,0 +1,14 @@
+{
+  "countries": ["Uganda", "Kenya", "Tanzania", "Rwanda", "Nigeria", "Ghana", "South Africa"],
+  "queries": [
+    "website development RFP {country}",
+    "website redesign request for proposals {country}",
+    "consultancy website design and development {country} deadline"
+  ],
+  "timeRange": "month",
+  "countriesPerRun": 3,
+  "resultsPerSearch": 15,
+  "maxNewPagesPerRun": 25,
+  "model": "gemini-2.5-flash",
+  "keepClosedDays": 14
+}
